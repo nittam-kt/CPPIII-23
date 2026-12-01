@@ -3,6 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36301.6
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Game", "projects\Game\Game.vcxproj", "{14F35D27-5816-49F2-A8F2-E63053CF0252}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D} = {F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D}
+	EndProjectSection
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UniDx", "UniDx\UniDx.vcxproj", "{F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D}"
 	ProjectSection(ProjectDependencies) = postProject
 		{371B9FA9-4C90-4AC6-A123-ACED756D6C77} = {371B9FA9-4C90-4AC6-A123-ACED756D6C77}
@@ -31,11 +36,6 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Sample3_SimpleGame", "proje
 	ProjectSection(ProjectDependencies) = postProject
 		{371B9FA9-4C90-4AC6-A123-ACED756D6C77} = {371B9FA9-4C90-4AC6-A123-ACED756D6C77}
 		{E0B52AE7-E160-4D32-BF3F-910B785E5A8E} = {E0B52AE7-E160-4D32-BF3F-910B785E5A8E}
-		{F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D} = {F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D}
-	EndProjectSection
-EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Game", "projects\Game\Game.vcxproj", "{14F35D27-5816-49F2-A8F2-E63053CF0252}"
-	ProjectSection(ProjectDependencies) = postProject
 		{F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D} = {F3FE9AAE-1CC9-459F-B4E9-1A93AC517A8D}
 	EndProjectSection
 EndProject

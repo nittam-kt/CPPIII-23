@@ -1,11 +1,7 @@
-﻿#pragma once
-
-#include "Player.h"
+﻿#include "Player.h"
 
 #include <UniDx/Input.h>
 #include <UniDx/Collider.h>
-#include <UniDx/Time.h>
-#include <UniDx/PrimitiveRenderer.h>
 
 #include "MainGame.h"
 
@@ -15,6 +11,36 @@ using namespace UniDx;
 namespace
 {
     const StringId CoinName = StringId::intern("Coin");
+
+    // アニメショーンさせるボーン名
+    const StringId BoneName[] =
+    {
+        StringId::intern("LeftUpperArm"),
+        StringId::intern("RightUpperArm"),
+        StringId::intern("LeftUpperLeg"),
+        StringId::intern("RightUpperLeg"),
+        StringId::intern("Tail")
+    };
+    // アニメーションさせる角度の範囲（pitch, yaw, roll）
+    const Vector3 Range[] =
+    {
+        Vector3( 80,  0,  0),
+        Vector3(-80,  0,  0),
+        Vector3( 30,  0, 45),
+        Vector3(-30,  0, 45),
+        Vector3( 30,  0,  0),
+    };
+    // アニメーションさせる角度のオフセット（pitch, yaw, roll）
+    const Vector3 Offset[] =
+    {
+        Vector3(  0,  0, 30),
+        Vector3(  0,  0,-30),
+        Vector3(  0,  5,  0),
+        Vector3(  0, -5,  0),
+        Vector3( 20,  0,  0),
+    };
+    constexpr size_t BoneMax = sizeof(BoneName) / sizeof(StringId);
+    constexpr float animSpeed = 0.07f;
 }
 
 
@@ -23,7 +49,22 @@ void Player::OnEnable()
     rb = GetComponent<Rigidbody>();
     assert(rb != nullptr);
 
+    rb->gravityScale = 1.5f;
     GetComponent<Collider>()->bounciness = 0.0f;
+
+    // アニメーションさせるボーンを検索し、初期姿勢の回転を記録
+    bones.resize(BoneMax);
+    initialRotate.resize(BoneMax);
+    for (int i = 0; i < BoneMax; ++i)
+    {
+        GameObject * o = gameObject->Find([i](GameObject* p) { return p->name == BoneName[i]; });
+        if (o != nullptr)
+        {
+            bones[i] = o->transform;
+            initialRotate[i] = o->transform->localRotation;
+        }
+    }
+    animFrame = 0.0f;
 }
 
 
@@ -70,6 +111,22 @@ void Player::Update()
     if (cont != Vector3::zero)
     {
         rb->rotation = Quaternion::Euler(0, vAngle, 0);
+    }
+
+    // プログラムアニメ
+    animFrame += cont.magnitude();
+    for(int i = 0; i < bones.size(); ++i)
+    {
+        auto& bone = bones[i];
+        if(bone == nullptr) continue;
+
+        Quaternion r = bone->localRotation;
+        float sn = std::sin(animFrame * animSpeed);
+        r = Quaternion::Euler(
+            sn * Range[i].x + Offset[i].x,
+            sn * Range[i].y + Offset[i].y,
+            sn * Range[i].z + Offset[i].z);
+        bone->localRotation = r * initialRotate[i]; // 頂点×回転×初期姿勢
     }
 }
 

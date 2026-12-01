@@ -4,6 +4,12 @@
     <ClCompile Include="src\CameraController.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="src\ChainRender.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Hinge.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="src\CreateDefaultScene.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -25,6 +31,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\CameraController.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ChainRender.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Hinge.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="include\framework.h">
@@ -98,9 +110,6 @@
     <CopyFileToFolders Include="..\resource\ShadeSpec.hlsl">
       <Filter>リソース ファイル</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="..\resource\SimpleShade.hlsl">
-      <Filter>リソース ファイル</Filter>
-    </CopyFileToFolders>
     <CopyFileToFolders Include="..\resource\SkinBasic.hlsl">
       <Filter>リソース ファイル</Filter>
     </CopyFileToFolders>
@@ -135,6 +144,9 @@
       <Filter>リソース ファイル</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="..\resource\Pumpkin-Universal_A_Alb.png">
+      <Filter>リソース ファイル</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\resource\SimpleSkin.hlsl">
       <Filter>リソース ファイル</Filter>
     </CopyFileToFolders>
   </ItemGroup>

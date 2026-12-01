@@ -9,12 +9,17 @@
 using namespace DirectX;
 using namespace UniDx;
 
+namespace
+{
+    constexpr Vector3 offset(0.0f, 1.0f, 0.0f);
+}
+
 void CameraController::OnEnable()
 {
     Quaternion rot = Quaternion::AngleAxis(35, Vector3::right);
     transform->localRotation = rot;
 
-    auto dir = player->transform->position - transform->position;
+    auto dir = player->transform->position + offset - transform->position;
     float planar = std::sqrt(dir.x * dir.x + dir.z * dir.z);
     length = dir.magnitude();
     yaw = std::atan2(dir.x, dir.z) * Rad2Deg;
@@ -43,5 +48,5 @@ void CameraController::Update()
     }
     Quaternion rot = Quaternion::Euler(pitch, yaw, 0.0f);
     transform->rotation = rot;
-    transform->position = (Vector3::forward * rot) * -length + player->transform->position;
+    transform->position = (Vector3::forward * rot) * -length + player->transform->position + offset;
 }

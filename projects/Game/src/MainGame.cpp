@@ -17,8 +17,9 @@
 #include "Player.h"
 #include "LightController.h"
 #include "Coin.h"
+#include "Hinge.h"
+#include "ChainRender.h"
 
-#include <thread>
 #include "MainGame.h"
 
 
@@ -27,14 +28,29 @@ using namespace UniDx;
 
 namespace
 {
+    struct VertexPNTW : public VertexPNT
+    {
+        float   weight;
+        void setWeight(float w) { weight = w; }
+
+        static const std::array< D3D11_INPUT_ELEMENT_DESC, 4> layout;
+    };
+    const std::array< D3D11_INPUT_ELEMENT_DESC, 4> VertexPNTW::layout =
+    {
+        D3D11_INPUT_ELEMENT_DESC{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        D3D11_INPUT_ELEMENT_DESC{ "NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        D3D11_INPUT_ELEMENT_DESC{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0 },
+        D3D11_INPUT_ELEMENT_DESC{ "BLENDWEIGHT", 0, DXGI_FORMAT_R32_FLOAT, 0, 32, D3D11_INPUT_PER_VERTEX_DATA, 0 }
+    };
+
     constexpr const char* map_[] = {
         "###########",
-        "#.....E...#",
-        "#..E...C..#",
-        "#...E.....#",
-        "#..C...E..#",
-        "#......C..#",
-        "#.E..C..E.#",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "#.........#",
         "#.........#",
         "###########"
     };
@@ -112,57 +128,7 @@ void MainGame::createMap()
                 Transform::SetParent(move(wall), map->transform);
             }
                 break;
-            case 'C':
-            {
-                rb = make_unique<Rigidbody>();
-                rb->gravityScale = 0;
 
-                // コインオブジェクトを作成
-                auto coin = make_unique<GameObject>(u8"Coin",
-                    make_unique<GltfModel>(),
-                    move(rb),
-                    make_unique<SphereCollider>(Vector3(0, -0.1f, 0), 0.4f),
-                    make_unique<Coin>()
-                );
-                auto model = coin->GetComponent<GltfModel>();
-                model->Load<VertexPN>(
-                    u8"resource/coin.glb",
-                    coinMat);
-
-                coin->transform->localPosition = Vector3(j * 2 - mapWidth + 1.0f, 1.0f, i * 2 - mapHeight + 1.0f);
-                coin->transform->localScale = Vector3(3, 3, 3);
-
-                // コインの親をマップにする
-                Transform::SetParent(move(coin), map->transform);
-            }
-            case 'E':
-            {
-                // 敵オブジェクトを作成
-                auto enemy = make_unique<GameObject>(u8"敵",
-                    make_unique<GltfModel>(),
-                    make_unique<Rigidbody>(),
-                    make_unique<SphereCollider>(Vector3(0, 0.4f, 0), 1.2f)
-                );
-                auto model = enemy->GetComponent<GltfModel>();
-                model->Load<VertexPNT>(
-                    u8"Resource/Pumpkin-carved-lit-a.glb",
-                    u8"Resource/AlbedoShade.hlsl",
-                    enemyTex);
-
-                // マテリアルカラーを半透明にする
-                for(auto& mat : model->GetMaterials())
-                {
-                    (mat.second)->color = Color(1, 1, 1, 0.6f);
-//                    (mat.second)->renderingMode = RenderingMode_Transparent;
-                }
-
-                enemy->transform->localPosition = Vector3(j * 2 - mapWidth + 1.0f, 1.0f, i * 2 - mapHeight + 1.0f);
-                enemy->transform->localScale = Vector3(3, 3, 3);
-
-                // 敵の親をマップにする
-                Transform::SetParent(move(enemy), map->transform);
-            }
-            break;
             default:
                 break;
             }
@@ -184,10 +150,41 @@ unique_ptr<UniDx::Scene> MainGame::CreateScene()
         );
     auto model = playerObj->GetComponent<GltfModel>();
     model->Load<VertexSkin>(
-        u8"resource/ModularCharacterPBR.glb",
-        u8"resource/AlbedoShadeSpec.hlsl");
+        u8"resource/mini_emma.glb",
+        u8"resource/SkinBasic.hlsl");
     playerObj->transform->localPosition = Vector3(0, 0, 0);
     playerObj->transform->localRotation = Quaternion::Euler(0, 180, 0);
+
+    // -- チェーン --
+    auto chains =
+        make_unique<GameObject>(u8"チェーンルート", Vector3(-2, 1.5, 1),
+            make_unique<GameObject>(u8"キューブ", Vector3(-2.5f, 0, 0),
+                CubeRenderer::create<VertexPNT>(u8"resource/AlbedoShade.hlsl", u8"resource/wall-1.png")
+            ),
+            make_unique<GameObject>(u8"子チェーン",
+                make_unique<Hinge>(),
+                ChainRender::create<VertexPNT>(4, u8"resource/AlbedoShade.hlsl", u8"resource/wall-1.png"),
+                make_unique<GameObject>(u8"キューブ", Vector3(2.5f, 0, 0),
+                    CubeRenderer::create<VertexPNT>(u8"resource/AlbedoShade.hlsl", u8"resource/wall-1.png")
+                )
+            )
+        );
+    chains->transform->localScale = Vector3(0.5, 0.5, 0.5);
+
+    auto skinChains =
+        make_unique<GameObject>(u8"スキンチェーン", Vector3(2, 1.5, 1),
+            make_unique<GameObject>(u8"キューブ", Vector3(-2.5f, 0, 0),
+                CubeRenderer::create<VertexPNT>(u8"resource/AlbedoShade.hlsl", u8"resource/wall-1.png")
+            ),
+            make_unique<GameObject>(u8"子チェーン",
+                make_unique<Hinge>(),
+                ChainRender::createWithSkin<VertexPNTW>(4, u8"resource/SimpleSkin.hlsl", u8"resource/wall-1.png"),
+                make_unique<GameObject>(u8"キューブ", Vector3(2.5f, 0, 0),
+                    CubeRenderer::create<VertexPNT>(u8"resource/AlbedoShade.hlsl", u8"resource/wall-1.png")
+                )
+            )
+        );
+    skinChains->transform->localScale = Vector3(0.5, 0.5, 0.5);
 
     // -- カメラ --
     auto cameraBehaviour = make_unique<CameraController>();
@@ -229,12 +226,14 @@ unique_ptr<UniDx::Scene> MainGame::CreateScene()
 
         make_unique<GameObject>(u8"オブジェクトルート",
             move(playerObj),
+            move(chains),
+            move(skinChains),
             move(mapObj)
         ),
 
         move(light),
 
-        make_unique<GameObject>(u8"カメラルート", Vector3(0, 3, -5),
+        make_unique<GameObject>(u8"カメラルート", Vector3(0, 2, -4),
             make_unique<Camera>(),
             move(cameraBehaviour)
         ),
